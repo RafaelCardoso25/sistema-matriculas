@@ -1,0 +1,73 @@
+@startuml casos-de-uso
+!pragma layout smetana
+title Sistema de Matrículas — Diagrama de Casos de Uso (v1)
+left to right direction
+skinparam actorStyle awesome
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #F4F7FB
+  BorderColor #2F4F7F
+}
+
+actor "Usuário" as Usuario
+actor "Aluno" as Aluno
+actor "Professor" as Professor
+actor "Secretaria" as Secretaria
+actor "Sistema de Cobranças" as Cobranca <<sistema externo>>
+
+Aluno -up-|> Usuario
+Professor -up-|> Usuario
+Secretaria -up-|> Usuario
+
+rectangle "Sistema de Matrículas" {
+  usecase "UC01 Efetuar login" as UC01
+
+  usecase "UC02 Matricular-se em disciplina\n(4 obrigatórias + 2 optativas)" as UC02
+  usecase "UC03 Cancelar matrícula" as UC03
+  usecase "UC04 Consultar minhas matrículas" as UC04
+
+  usecase "UC05 Consultar alunos\nmatriculados por disciplina" as UC05
+
+  usecase "UC06 Manter cursos" as UC06
+  usecase "UC07 Manter disciplinas" as UC07
+  usecase "UC08 Manter professores" as UC08
+  usecase "UC09 Manter alunos" as UC09
+  usecase "UC10 Gerar currículo do semestre" as UC10
+  usecase "UC11 Abrir período de matrículas" as UC11
+  usecase "UC12 Encerrar período de matrículas" as UC12
+  usecase "UC13 Ativar / cancelar disciplinas\n(mín. 3 alunos)" as UC13
+
+  usecase "UC14 Notificar sistema de cobranças" as UC14
+}
+
+Usuario --> UC01
+
+Aluno --> UC02
+Aluno --> UC03
+Aluno --> UC04
+
+Professor --> UC05
+
+Secretaria --> UC06
+Secretaria --> UC07
+Secretaria --> UC08
+Secretaria --> UC09
+Secretaria --> UC10
+Secretaria --> UC11
+Secretaria --> UC12
+Secretaria --> UC05
+
+UC02 ..> UC14 : <<include>>
+UC03 ..> UC14 : <<include>>
+UC12 ..> UC13 : <<include>>
+UC13 ..> UC14 : <<include>>
+
+UC14 --> Cobranca
+
+note bottom of UC02
+  Somente durante período aberto.
+  Máx. 60 alunos por disciplina:
+  ao atingir o limite, as inscrições
+  da disciplina são encerradas.
+end note
+@enduml

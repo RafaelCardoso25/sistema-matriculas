@@ -1,0 +1,78 @@
+@startuml arquitetura
+!pragma layout smetana
+title Sistema de Matrículas — Diagrama de Arquitetura / Componentes (v1)
+skinparam componentStyle rectangle
+skinparam component {
+  BackgroundColor #F4F7FB
+  BorderColor #2F4F7F
+}
+
+actor "Aluno / Professor / Secretaria" as U
+
+node "Navegador" {
+  package "Front-end — React + Vite" {
+    [pages\n(Login, Aluno, Professor, Secretaria)] as Pages
+    [AuthContext\n(token JWT + perfil)] as Ctx
+    [api.js\n(fetch + Bearer)] as Api
+  }
+}
+
+node "Servidor — Spring Boot 4 (JDK 25)" {
+  [SecurityFilterChain\n(JWT HS256 + BCrypt)] as Sec
+  package "controller" {
+    [AuthController] as AuthC
+    [AlunoAreaController] as MatC
+    [ProfessorAreaController] as ProfC
+    [SecretariaController\n(cursos, disciplinas, alunos,\nprofessores, currículos,\nperíodos, cobranças)] as SecC
+  }
+  package "service" {
+    [AuthService] as AuthS
+    [MatriculaService] as MatS
+    [PeriodoMatriculaService] as PerS
+    [CursoService / DisciplinaService /\nUsuarioService / CurriculoService] as OutS
+    [CobrancaService] as CobS
+    interface SistemaCobrancas as SC
+    [SistemaCobrancasAdapter] as SCA
+  }
+  package "repository (Spring Data MongoDB)" {
+    [UsuarioRepository / AlunoRepository /\nProfessorRepository / ...] as Repo
+  }
+}
+
+database "MongoDB Atlas" as Mongo {
+  [usuarios]
+  [cursos]
+  [disciplinas]
+  [curriculos]
+  [periodos]
+  [matriculas]
+  [notificacoes_cobranca]
+}
+
+cloud "Sistema de Cobranças\n(externo)" as Cob
+
+U --> Pages
+Pages --> Ctx
+Pages --> Api
+Api --> Sec : HTTP/JSON\nAuthorization: Bearer
+Sec --> AuthC
+Sec --> MatC
+Sec --> ProfC
+Sec --> SecC
+AuthC --> AuthS
+MatC --> MatS
+ProfC --> MatS
+SecC --> PerS
+SecC --> OutS
+SecC --> CobS
+MatS --> CobS
+PerS --> CobS
+CobS --> SC
+SC <|.. SCA
+SCA ..> Cob : notificação\n(registrada em\nnotificacoes_cobranca)
+AuthS --> Repo
+MatS --> Repo
+PerS --> Repo
+OutS --> Repo
+Repo --> Mongo
+@enduml
